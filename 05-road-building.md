@@ -1,3 +1,8 @@
+---
+title: "Chapter 5: World Building"
+nav_order: 5
+---
+
 # Chapter 5: World Building — Adding a Real Road
 
 Before we turn on a camera in Chapter 6, our car needs actual lane lines to look at. Trying to learn camera image processing while simultaneously building a 3D road is a recipe for frustration—if the car drives off course, you won't know whether your C++ math is wrong or your road tiles have a gap.
