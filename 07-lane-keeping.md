@@ -1,5 +1,5 @@
 ---
-title: "Ch. 7: Lane Keeping"
+title: "Chapter 7: Lane Keeping"
 nav_order: 7
 ---
 
