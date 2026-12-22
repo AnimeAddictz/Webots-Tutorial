@@ -3,7 +3,7 @@ title: "Chapter 4: Car Wrapper Class"
 nav_order: 4
 ---
 
-# Chapter 4: Keeping Code Clean — A `Car` Wrapper Class
+# Chapter 4: A `Car` Wrapper Class
 
 Right now, all of our sensor initialization, `std::vector` math, and driving logic live inside `main()`. That works for a single LiDAR sensor, but once we add cameras, lane-keeping, and traffic rules in upcoming chapters, `main()` will turn into an unreadable wall of code.
 
