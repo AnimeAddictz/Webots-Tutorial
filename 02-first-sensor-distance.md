@@ -1,3 +1,8 @@
+---
+title: "Chapter 2: First Sensor"
+nav_order: 1
+---
+
 # Chapter 2: Your First Sensor — Single-Beam Distance
 
 In Chapter 1, our car drove blindly without knowing anything about its surroundings. Before jumping into multi-beam LiDAR grids or camera pixel arrays, we will start with the simplest possible sensor: a single laser beam that returns **one `double` number** representing how many meters away an obstacle is.
