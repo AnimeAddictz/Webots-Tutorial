@@ -1,6 +1,6 @@
 ---
 title: "Chapter 2: First Sensor"
-nav_order: 1
+nav_order: 2
 ---
 
 # Chapter 2: Your First Sensor — Single-Beam Distance
