@@ -1,5 +1,5 @@
 ---
-title: "Ch. 6: Camera Basics"
+title: "Chapter 6: Camera Basics"
 nav_order: 6
 ---
 
