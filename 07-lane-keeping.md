@@ -7,7 +7,7 @@ nav_order: 7
 
 In Chapter 6, we checked a single pixel on the road to detect a red stop line. To keep a car centered in its lane—especially around curves—checking one pixel isn't enough. We need to know **where** the lane line is horizontally across the camera's field of view and steer proportionally to keep it in the right spot.
 
-In this chapter, you will scan a horizontal row of camera pixels to locate the white centerline on the left side of your lane, use **`std::optional`** (from C++17) to handle gaps between dashed lines, and write a **Proportional Controller (P-Control)** to steer smoothly around the curved road from Chapter 5.
+In this chapter, you will scan a horizontal row of camera pixels to locate the white centerline on the left side of your lane, use **`std::optional`** (from C++17) to handle gaps between dashed lines, and write a **Proportional Controller (P-Control)** to steer smoothly around the curved road.
 
 ---
 
