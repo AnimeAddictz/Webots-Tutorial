@@ -1,3 +1,8 @@
+---
+title: "Chapter 1: Setup & First Drive"
+nav_order: 1
+---
+
 # Chapter 1: Environment Setup & Your First Autonomous Drive
 
 Before writing self-driving algorithms, you need a reliable C++ development workflow. In this chapter, you will connect **Webots** to **Visual Studio 2022**, fix a few default template quirks on Windows, link Webots' self-driving `Driver` library, and get your first virtual car moving.
