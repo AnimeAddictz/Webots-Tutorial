@@ -3,7 +3,7 @@ title: "Chapter 8: State Machines"
 nav_order: 8
 ---
 
-# Chapter 8: Putting It All Together — State Machines
+# Chapter 8: State Machines
 
 You now have a car that can detect obstacles with **LiDAR** (Chapter 3), spot road markings with a **Camera** (Chapter 6), and steer smoothly around curves using **Proportional Control** (Chapter 7).
 
