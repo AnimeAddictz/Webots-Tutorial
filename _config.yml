@@ -1,5 +1,14 @@
 title: Webots C++ Self-Driving Guide
 description: A hands-on autonomous vehicle textbook using Webots and modern C++
 remote_theme: just-the-docs/just-the-docs
+plugins:
+  - jekyll-remote-theme
+
 color_scheme: dark
 enable_copy_code_button: true
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"
