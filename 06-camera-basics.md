@@ -1,5 +1,5 @@
 ---
-title: "Ch. 6: Camera Basics — Seeing Colors"
+title: "Ch. 6: Camera Basics"
 nav_order: 6
 ---
 
