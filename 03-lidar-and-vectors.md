@@ -1,3 +1,8 @@
+---
+title: "Chapter 3: Lidar and Vectors"
+nav_order: 3
+---
+
 # Chapter 3: Scanning Wide — 2D LiDAR & `std::vector`
 
 In Chapter 2, our single-beam `DistanceSensor` worked great—as long as the obstacle was dead-center in front of the car. If a box sits slightly to the left or right of the car's centerline, a single laser shoots right past it and the car crashes.
