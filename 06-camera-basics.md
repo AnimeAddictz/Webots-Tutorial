@@ -71,13 +71,15 @@ Let's add a simple `RGB` struct and a `getRoadPixelColor()` method to our `Auton
 #include <webots/Lidar.hpp>
 #include <webots/vehicle/Driver.hpp>
 
-struct RGB {
+struct RGB 
+{
   int r = 0;
   int g = 0;
   int b = 0;
 };
 
-class AutonomousCar {
+class AutonomousCar 
+{
 public:
   AutonomousCar();
 
@@ -106,31 +108,36 @@ private:
 #include <stdexcept>
 #include <vector>
 
-AutonomousCar::AutonomousCar() {
+AutonomousCar::AutonomousCar() 
+{
   driver_ = std::make_unique<webots::Driver>();
   timeStep_ = static_cast<int>(driver_->getBasicTimeStep());
 
   lidar_ = driver_->getLidar("lidar");
-  if (lidar_ == nullptr) {
+  
+  if (lidar_ == nullptr)
     throw std::runtime_error("Error: Could not find 'lidar'!");
-  }
+  
   lidar_->enable(timeStep_);
   numRays_ = lidar_->getHorizontalResolution();
 
   camera_ = driver_->getCamera("camera");
-  if (camera_ == nullptr) {
+  
+  if (camera_ == nullptr)
     throw std::runtime_error("Error: Could not find 'camera'!");
-  }
+  
   camera_->enable(timeStep_);
   camWidth_ = camera_->getWidth();
   camHeight_ = camera_->getHeight();
 }
 
-bool AutonomousCar::step() {
+bool AutonomousCar::step() 
+{
   return driver_->step() != -1;
 }
 
-float AutonomousCar::getFrontObstacleDistance() const {
+float AutonomousCar::getFrontObstacleDistance() const 
+{
   const float *rawRanges = lidar_->getRangeImage();
   std::vector<float> ranges(rawRanges, rawRanges + numRays_);
 
@@ -138,30 +145,35 @@ float AutonomousCar::getFrontObstacleDistance() const {
   return *std::min_element(ranges.begin() + margin, ranges.end() - margin);
 }
 
-RGB AutonomousCar::getRoadPixelColor() const {
+RGB AutonomousCar::getRoadPixelColor() const 
+{
   const unsigned char *image = camera_->getImage();
-  if (image == nullptr) {
+  
+  if (image == nullptr)
     return RGB{0, 0, 0};
-  }
 
   // Inspect a pixel centered horizontally and near the bottom of the frame (just ahead of the bumper)
   int x = camWidth_ / 2;
   int y = camHeight_ - 10;
 
   RGB color;
+  
   color.r = webots::Camera::imageGetRed(image, camWidth_, x, y);
   color.g = webots::Camera::imageGetGreen(image, camWidth_, x, y);
   color.b = webots::Camera::imageGetBlue(image, camWidth_, x, y);
+  
   return color;
 }
 
-void AutonomousCar::drive(double speedKmh, double steeringAngle) {
+void AutonomousCar::drive(double speedKmh, double steeringAngle) 
+{
   driver_->setBrakeIntensity(0.0);
   driver_->setSteeringAngle(steeringAngle);
   driver_->setCruisingSpeed(speedKmh);
 }
 
-void AutonomousCar::emergencyBrake() {
+void AutonomousCar::emergencyBrake() 
+{
   driver_->setCruisingSpeed(0.0);
   driver_->setBrakeIntensity(1.0);
 }
@@ -174,23 +186,27 @@ Build with **`Ctrl + Shift + B`** and hit **Play (`▶`)**—your car will cruis
 #include "AutonomousCar.hpp"
 #include <iostream>
 
-int main() {
-  try {
+int main() 
+{
+  try 
+  {
     AutonomousCar car;
 
-    while (car.step()) {
+    while (car.step()) 
+    {
       RGB roadColor = car.getRoadPixelColor();
       std::cout << "Road RGB: (" << roadColor.r << ", " << roadColor.g << ", " << roadColor.b << ")\n";
 
       bool seesRedStopLine = (roadColor.r > 180 && roadColor.g < 80 && roadColor.b < 80);
 
-      if (seesRedStopLine) {
+      if (seesRedStopLine)
         car.emergencyBrake();
-      } else {
+      else
         car.drive(25.0, 0.0);
-      }
     }
-  } catch (const std::exception &e) {
+  } 
+  catch (const std::exception &e) 
+  {
     std::cerr << e.what() << "\n";
     return 1;
   }
