@@ -13,7 +13,7 @@ In this chapter, you will learn the core **Sense → Think → Act** loop used i
 
 ## Part 1: Mount a `DistanceSensor` in Webots
 
-Before writing C++, you must attach the sensor to your car in the 3D world. If C++ asks for a sensor name that doesn't exist on your car, Webots returns `nullptr` and your program will crash.
+Before writing C++, you must attach the sensor to your car in the 3D world. If C++ asks for a sensor name that doesn't exist on your car, Webots returns `nullptr`, and your program will crash.
 
 1. **Attach the sensor to your car:**
    * In the left **Scene Tree**, expand your car (`TeslaModel3` or `SimpleVehicle`).
@@ -48,10 +48,13 @@ According to the [Webots DistanceSensor Reference](https://cyberbotics.com/doc/r
    ```cpp
    int timeStep = (int)driver.getBasicTimeStep();
    DistanceSensor *frontSensor = driver.getDistanceSensor("front_sensor");
-   if (frontSensor == nullptr) {
+   
+   if (frontSensor == nullptr) 
+   {
      std::cerr << "Error: Could not find 'front_sensor'!\n";
      return 1;
    }
+   
    frontSensor->enable(timeStep);
    ```
 3. **Read the distance on every tick (inside the `while` loop):**
@@ -79,26 +82,33 @@ int main() {
 
   // 1. Grab the sensor pointer and enable it
   DistanceSensor *frontSensor = driver.getDistanceSensor("front_sensor");
-  if (frontSensor == nullptr) {
+  
+  if (frontSensor == nullptr) 
+  {
     std::cerr << "Error: Could not find 'front_sensor' in sensorsSlotFront!\n";
     return 1;
   }
+  
   frontSensor->enable(timeStep);
 
   // Drive straight ahead at 30 km/h
   driver.setSteeringAngle(0.0);
   driver.setCruisingSpeed(30.0);
 
-  while (driver.step() != -1) {
+  while (driver.step() != -1) 
+  {
     // 2. SENSE: Read the distance in meters
     double distance = frontSensor->getValue();
     std::cout << "Distance ahead: " << distance << " m\n";
 
     // 3. THINK & ACT: Stop if an obstacle is closer than 5 meters
-    if (distance < 5.0) {
+    if (distance < 5.0) 
+    {
       driver.setCruisingSpeed(0.0);
       driver.setBrakeIntensity(1.0); // 1.0 = 100% braking force
-    } else {
+    } 
+    else 
+    {
       driver.setBrakeIntensity(0.0);
       driver.setCruisingSpeed(30.0);
     }
