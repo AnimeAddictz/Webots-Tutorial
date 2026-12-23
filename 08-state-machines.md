@@ -62,13 +62,15 @@ We just need to add one tiny `getTime()` helper method to `AutonomousCar` so `ma
 #include <webots/Lidar.hpp>
 #include <webots/vehicle/Driver.hpp>
 
-struct RGB {
+struct RGB 
+{
   int r = 0;
   int g = 0;
   int b = 0;
 };
 
-class AutonomousCar {
+class AutonomousCar 
+{
 public:
   AutonomousCar();
 
@@ -102,35 +104,40 @@ private:
 #include <stdexcept>
 #include <vector>
 
-AutonomousCar::AutonomousCar() {
+AutonomousCar::AutonomousCar() 
+{
   driver_ = std::make_unique<webots::Driver>();
   timeStep_ = static_cast<int>(driver_->getBasicTimeStep());
 
   lidar_ = driver_->getLidar("lidar");
-  if (lidar_ == nullptr) {
+  
+  if (lidar_ == nullptr)
     throw std::runtime_error("Error: Could not find 'lidar'!");
-  }
+    
   lidar_->enable(timeStep_);
   numRays_ = lidar_->getHorizontalResolution();
-
   camera_ = driver_->getCamera("camera");
-  if (camera_ == nullptr) {
+  
+  if (camera_ == nullptr)
     throw std::runtime_error("Error: Could not find 'camera'!");
-  }
+  
   camera_->enable(timeStep_);
   camWidth_ = camera_->getWidth();
   camHeight_ = camera_->getHeight();
 }
 
-bool AutonomousCar::step() {
+bool AutonomousCar::step() 
+{
   return driver_->step() != -1;
 }
 
-double AutonomousCar::getTime() const {
+double AutonomousCar::getTime() const 
+{
   return driver_->getTime();
 }
 
-float AutonomousCar::getFrontObstacleDistance() const {
+float AutonomousCar::getFrontObstacleDistance() const 
+{
   const float *rawRanges = lidar_->getRangeImage();
   std::vector<float> ranges(rawRanges, rawRanges + numRays_);
 
@@ -138,57 +145,64 @@ float AutonomousCar::getFrontObstacleDistance() const {
   return *std::min_element(ranges.begin() + margin, ranges.end() - margin);
 }
 
-RGB AutonomousCar::getRoadPixelColor() const {
+RGB AutonomousCar::getRoadPixelColor() const 
+{
   const unsigned char *image = camera_->getImage();
-  if (image == nullptr) {
+  
+  if (image == nullptr)
     return RGB{0, 0, 0};
-  }
 
   int x = camWidth_ / 2;
   int y = camHeight_ - 10;
 
   RGB color;
+  
   color.r = webots::Camera::imageGetRed(image, camWidth_, x, y);
   color.g = webots::Camera::imageGetGreen(image, camWidth_, x, y);
   color.b = webots::Camera::imageGetBlue(image, camWidth_, x, y);
+  
   return color;
 }
 
-std::optional<int> AutonomousCar::findLeftLaneLineX() const {
+std::optional<int> AutonomousCar::findLeftLaneLineX() const 
+{
   const unsigned char *image = camera_->getImage();
-  if (image == nullptr) {
+  
+  if (image == nullptr)
     return std::nullopt;
-  }
 
   int scanY = camHeight_ - 12;
   int sumX = 0;
   int whitePixelCount = 0;
 
-  for (int x = 0; x < camWidth_ / 2; ++x) {
+  for (int x = 0; x < camWidth_ / 2; ++x) 
+  {
     int r = webots::Camera::imageGetRed(image, camWidth_, x, scanY);
     int g = webots::Camera::imageGetGreen(image, camWidth_, x, scanY);
     int b = webots::Camera::imageGetBlue(image, camWidth_, x, scanY);
 
-    if (r > 200 && g > 200 && b > 200) {
+    if (r > 200 && g > 200 && b > 200) 
+    {
       sumX += x;
       ++whitePixelCount;
     }
   }
 
-  if (whitePixelCount == 0) {
+  if (whitePixelCount == 0)
     return std::nullopt;
-  }
 
   return sumX / whitePixelCount;
 }
 
-void AutonomousCar::drive(double speedKmh, double steeringAngle) {
+void AutonomousCar::drive(double speedKmh, double steeringAngle) 
+{
   driver_->setBrakeIntensity(0.0);
   driver_->setSteeringAngle(steeringAngle);
   driver_->setCruisingSpeed(speedKmh);
 }
 
-void AutonomousCar::emergencyBrake() {
+void AutonomousCar::emergencyBrake() 
+{
   driver_->setCruisingSpeed(0.0);
   driver_->setBrakeIntensity(1.0);
 }
@@ -205,14 +219,17 @@ Build with **`Ctrl + Shift + B`** and hit **Play (`▶`)** in Webots. Watch the 
 #include <algorithm>
 #include <iostream>
 
-enum class DriveState {
+enum class DriveState 
+{
   CRUISING,
   STOP_LINE_HOLD,
   OBSTACLE_BRAKE
 };
 
-int main() {
-  try {
+int main() 
+{
+  try 
+  {
     AutonomousCar car;
 
     DriveState state = DriveState::CRUISING;
@@ -223,7 +240,8 @@ int main() {
     const double kP = 0.008;
     double lastSteering = 0.0;
 
-    while (car.step()) {
+    while (car.step()) 
+    {
       double now = car.getTime();
 
       // 1. SENSE: Gather all sensor data
@@ -236,42 +254,55 @@ int main() {
       bool cooldownFinished = (now - lastStopCompletedTime) > 4.0;
 
       // 2. THINK: Update the Finite State Machine
-      if (obstacleAhead) {
-        if (state != DriveState::OBSTACLE_BRAKE) {
+      if (obstacleAhead) 
+      {
+        if (state != DriveState::OBSTACLE_BRAKE) 
+        {
           std::cout << "[STATE] Obstacle detected! Switching to OBSTACLE_BRAKE\n";
           state = DriveState::OBSTACLE_BRAKE;
         }
-      } else if (state == DriveState::OBSTACLE_BRAKE) {
+      } 
+      else if (state == DriveState::OBSTACLE_BRAKE) 
+      {
         // Obstacle was cleared
         std::cout << "[STATE] Path clear! Resuming CRUISING\n";
         state = DriveState::CRUISING;
-      } else if (state == DriveState::CRUISING && seesRedLine && cooldownFinished) {
+      } 
+      else if (state == DriveState::CRUISING && seesRedLine && cooldownFinished) 
+      {
         std::cout << "[STATE] Red stop line detected! Holding for 3 seconds...\n";
         state = DriveState::STOP_LINE_HOLD;
         stopStartTime = now;
-      } else if (state == DriveState::STOP_LINE_HOLD && (now - stopStartTime) >= 3.0) {
+      } 
+      else if (state == DriveState::STOP_LINE_HOLD && (now - stopStartTime) >= 3.0) 
+      {
         std::cout << "[STATE] Stop complete! Resuming CRUISING\n";
         state = DriveState::CRUISING;
         lastStopCompletedTime = now;
       }
 
       // 3. ACT: Execute the behavior for the current state
-      switch (state) {
+      switch (state) 
+      {
         case DriveState::OBSTACLE_BRAKE:
         case DriveState::STOP_LINE_HOLD:
           car.emergencyBrake();
           break;
 
         case DriveState::CRUISING:
-          if (lineX.has_value()) {
+          if (lineX.has_value()) 
+          {
             int error = lineX.value() - targetX;
             lastSteering = std::clamp(kP * error, -0.4, 0.4);
           }
+          
           car.drive(25.0, lastSteering);
           break;
       }
     }
-  } catch (const std::exception &e) {
+  } 
+  catch (const std::exception &e) 
+  {
     std::cerr << e.what() << "\n";
     return 1;
   }
