@@ -70,25 +70,28 @@ Open **`car_controller.cpp`** in Visual Studio 2022, replace everything with the
 
 using namespace webots;
 
-int main() {
+int main() 
+{
   Driver driver;
   int timeStep = (int)driver.getBasicTimeStep();
 
   // 1. Grab the LiDAR pointer and enable it
   Lidar *lidar = driver.getLidar("lidar");
-  if (lidar == nullptr) {
+  if (lidar == nullptr) 
+  {
     std::cerr << "Error: Could not find 'lidar' in sensorsSlotFront!\n";
     return 1;
   }
+  
   lidar->enable(timeStep);
-
   int numRays = lidar->getHorizontalResolution();
 
   // Drive straight ahead at 30 km/h
   driver.setSteeringAngle(0.0);
   driver.setCruisingSpeed(30.0);
 
-  while (driver.step() != -1) {
+  while (driver.step() != -1) 
+  {
     // 2. SENSE: Copy raw LiDAR pointer array into a safe std::vector
     const float *rawRanges = lidar->getRangeImage();
     std::vector<float> ranges(rawRanges, rawRanges + numRays);
@@ -98,10 +101,13 @@ int main() {
     std::cout << "Closest object in fan: " << closestDistance << " m\n";
 
     // 3. THINK & ACT: Brake if ANY ray in the fan sees an object within 5 meters
-    if (closestDistance < 5.0f) {
+    if (closestDistance < 5.0f) 
+    {
       driver.setCruisingSpeed(0.0);
       driver.setBrakeIntensity(1.0);
-    } else {
+    } 
+    else 
+    {
       driver.setBrakeIntensity(0.0);
       driver.setCruisingSpeed(30.0);
     }
