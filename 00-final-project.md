@@ -3,7 +3,7 @@ layout: default
 title: "Autonomous Delivery Rover (PROJECT)"
 ---
 
-#Autonomous Delivery Rover
+# Autonomous Delivery Rover
 
 Up to this point, you have learned how to use sensors, build roads, process camera frames, and write state machines in isolation. In real-world robotics, the hardest challenge is **integration**—making multiple systems work together without fighting each other for control of the robot.
 
