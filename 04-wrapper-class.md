@@ -47,7 +47,8 @@ Paste the class blueprint into **`AutonomousCar.hpp`**:
 #include <webots/Lidar.hpp>
 #include <webots/vehicle/Driver.hpp>
 
-class AutonomousCar {
+class AutonomousCar 
+{
 public:
   AutonomousCar();
 
@@ -79,24 +80,27 @@ Paste the method definitions into **`AutonomousCar.cpp`**:
 #include <stdexcept>
 #include <vector>
 
-AutonomousCar::AutonomousCar() {
+AutonomousCar::AutonomousCar() 
+{
   driver_ = std::make_unique<webots::Driver>();
   timeStep_ = static_cast<int>(driver_->getBasicTimeStep());
 
   lidar_ = driver_->getLidar("lidar");
-  if (lidar_ == nullptr) {
+  
+  if (lidar_ == nullptr)
     throw std::runtime_error("Error: Could not find 'lidar' in sensorsSlotFront!");
-  }
 
   lidar_->enable(timeStep_);
   numRays_ = lidar_->getHorizontalResolution();
 }
 
-bool AutonomousCar::step() {
+bool AutonomousCar::step() 
+{
   return driver_->step() != -1;
 }
 
-float AutonomousCar::getFrontObstacleDistance() const {
+float AutonomousCar::getFrontObstacleDistance() const 
+{
   const float *rawRanges = lidar_->getRangeImage();
   std::vector<float> ranges(rawRanges, rawRanges + numRays_);
 
@@ -105,13 +109,15 @@ float AutonomousCar::getFrontObstacleDistance() const {
   return *std::min_element(ranges.begin() + margin, ranges.end() - margin);
 }
 
-void AutonomousCar::drive(double speedKmh, double steeringAngle) {
+void AutonomousCar::drive(double speedKmh, double steeringAngle) 
+{
   driver_->setBrakeIntensity(0.0);
   driver_->setSteeringAngle(steeringAngle);
   driver_->setCruisingSpeed(speedKmh);
 }
 
-void AutonomousCar::emergencyBrake() {
+void AutonomousCar::emergencyBrake() 
+{
   driver_->setCruisingSpeed(0.0);
   driver_->setBrakeIntensity(1.0);
 }
@@ -128,20 +134,23 @@ Now open **`car_controller.cpp`** and replace everything with this clean, readab
 #include <iostream>
 
 int main() {
-  try {
+  try 
+  {
     AutonomousCar car;
 
-    while (car.step()) {
+    while (car.step()) 
+    {
       float distance = car.getFrontObstacleDistance();
       std::cout << "Front clearance: " << distance << " m\n";
 
-      if (distance < 5.0f) {
+      if (distance < 5.0f)
         car.emergencyBrake();
-      } else {
+      else
         car.drive(30.0, 0.0);
-      }
     }
-  } catch (const std::exception &e) {
+  } 
+  catch (const std::exception &e) 
+  {
     std::cerr << e.what() << "\n";
     return 1;
   }
@@ -158,9 +167,8 @@ Notice how `main()` still has to manually check `if (distance < 5.0f)` on every 
 
 * **Your Task:** Add a `bool isPathClear(float safeDistanceMeters) const` method to `AutonomousCar` so `main()` becomes even cleaner:
   ```cpp
-  if (car.isPathClear(5.0f)) {
+  if (car.isPathClear(5.0f))
     car.drive(30.0, 0.0);
-  } else {
+  else
     car.emergencyBrake();
-  }
   ```
