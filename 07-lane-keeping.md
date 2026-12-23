@@ -58,13 +58,15 @@ We will keep all of our existing LiDAR and color methods intact so we can combin
 #include <webots/Lidar.hpp>
 #include <webots/vehicle/Driver.hpp>
 
-struct RGB {
+struct RGB 
+{
   int r = 0;
   int g = 0;
   int b = 0;
 };
 
-class AutonomousCar {
+class AutonomousCar 
+{
 public:
   AutonomousCar();
 
@@ -98,31 +100,35 @@ Add the `findLeftLaneLineX()` method to **`AutonomousCar.cpp`**:
 #include <stdexcept>
 #include <vector>
 
-AutonomousCar::AutonomousCar() {
+AutonomousCar::AutonomousCar() 
+{
   driver_ = std::make_unique<webots::Driver>();
   timeStep_ = static_cast<int>(driver_->getBasicTimeStep());
 
   lidar_ = driver_->getLidar("lidar");
-  if (lidar_ == nullptr) {
+  if (lidar_ == nullptr)
     throw std::runtime_error("Error: Could not find 'lidar'!");
-  }
+  
   lidar_->enable(timeStep_);
   numRays_ = lidar_->getHorizontalResolution();
 
   camera_ = driver_->getCamera("camera");
-  if (camera_ == nullptr) {
+  
+  if (camera_ == nullptr)
     throw std::runtime_error("Error: Could not find 'camera'!");
-  }
+  
   camera_->enable(timeStep_);
   camWidth_ = camera_->getWidth();
   camHeight_ = camera_->getHeight();
 }
 
-bool AutonomousCar::step() {
+bool AutonomousCar::step() 
+{
   return driver_->step() != -1;
 }
 
-float AutonomousCar::getFrontObstacleDistance() const {
+float AutonomousCar::getFrontObstacleDistance() const 
+{
   const float *rawRanges = lidar_->getRangeImage();
   std::vector<float> ranges(rawRanges, rawRanges + numRays_);
 
@@ -130,58 +136,65 @@ float AutonomousCar::getFrontObstacleDistance() const {
   return *std::min_element(ranges.begin() + margin, ranges.end() - margin);
 }
 
-RGB AutonomousCar::getRoadPixelColor() const {
+RGB AutonomousCar::getRoadPixelColor() const 
+{
   const unsigned char *image = camera_->getImage();
-  if (image == nullptr) {
+  
+  if (image == nullptr)
     return RGB{0, 0, 0};
-  }
 
   int x = camWidth_ / 2;
   int y = camHeight_ - 10;
 
   RGB color;
+  
   color.r = webots::Camera::imageGetRed(image, camWidth_, x, y);
   color.g = webots::Camera::imageGetGreen(image, camWidth_, x, y);
   color.b = webots::Camera::imageGetBlue(image, camWidth_, x, y);
+  
   return color;
 }
 
-std::optional<int> AutonomousCar::findLeftLaneLineX() const {
+std::optional<int> AutonomousCar::findLeftLaneLineX() const 
+{
   const unsigned char *image = camera_->getImage();
-  if (image == nullptr) {
+  
+  if (image == nullptr)
     return std::nullopt;
-  }
 
   int scanY = camHeight_ - 12;
   int sumX = 0;
   int whitePixelCount = 0;
 
   // Scan the left half of the image for white lane paint
-  for (int x = 0; x < camWidth_ / 2; ++x) {
+  for (int x = 0; x < camWidth_ / 2; ++x) 
+  {
     int r = webots::Camera::imageGetRed(image, camWidth_, x, scanY);
     int g = webots::Camera::imageGetGreen(image, camWidth_, x, scanY);
     int b = webots::Camera::imageGetBlue(image, camWidth_, x, scanY);
 
-    if (r > 200 && g > 200 && b > 200) {
+    if (r > 200 && g > 200 && b > 200) 
+    {
       sumX += x;
       ++whitePixelCount;
     }
   }
 
-  if (whitePixelCount == 0) {
+  if (whitePixelCount == 0)
     return std::nullopt; // Currently passing over a gap in a dashed line
-  }
 
   return sumX / whitePixelCount; // Return the center X of the painted stripe
 }
 
-void AutonomousCar::drive(double speedKmh, double steeringAngle) {
+void AutonomousCar::drive(double speedKmh, double steeringAngle) 
+{
   driver_->setBrakeIntensity(0.0);
   driver_->setSteeringAngle(steeringAngle);
   driver_->setCruisingSpeed(speedKmh);
 }
 
-void AutonomousCar::emergencyBrake() {
+void AutonomousCar::emergencyBrake() 
+{
   driver_->setCruisingSpeed(0.0);
   driver_->setBrakeIntensity(1.0);
 }
@@ -195,18 +208,21 @@ Build with **`Ctrl + Shift + B`** and hit **Play (`▶`)**—your car will cruis
 #include <algorithm>
 #include <iostream>
 
-int main() {
-  try {
+int main() 
+{
+  try
     AutonomousCar car;
 
     const int targetX = 25;      // Desired pixel position of the left lane line
     const double kP = 0.008;     // Proportional steering gain
     double lastSteering = 0.0;   // Holds steering steady across dashed-line gaps
 
-    while (car.step()) {
+    while (car.step()) 
+    {
       std::optional<int> lineX = car.findLeftLaneLineX();
 
-      if (lineX.has_value()) {
+      if (lineX.has_value()) 
+      {
         int error = lineX.value() - targetX;
         double rawSteering = kP * error;
         lastSteering = std::clamp(rawSteering, -0.4, 0.4);
@@ -214,7 +230,9 @@ int main() {
 
       car.drive(25.0, lastSteering);
     }
-  } catch (const std::exception &e) {
+  } 
+  catch (const std::exception &e) 
+  {
     std::cerr << e.what() << "\n";
     return 1;
   }
