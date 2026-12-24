@@ -33,9 +33,9 @@ Instead of checking one pixel, we loop horizontally across the left half of a ro
 ### 2. Proportional Steering (P-Control)
 Rather than jerky `if/else` steering ("turn hard left" / "turn hard right"), real self-driving cars steer smoothly in proportion to how far off-center they are:
 
-\[\text{error} = \text{lineX} - \text{targetX}\]
+`error = lineX - targetX`
 
-\[\text{steeringAngle} = k_P \times \text{error}\]
+`steeringAngle = kP × error`
 
 * **`targetX` (`25`):** Where the white centerline sits in the camera image when the car is perfectly centered in the right lane.
 * **When the road curves left:** The white line shifts toward the left edge of the camera (`lineX = 10`). `error` is negative (`10 - 25 = -15`), producing a **negative** steering angle that turns the car **left** to follow the curve.
