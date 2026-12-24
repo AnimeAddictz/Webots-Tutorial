@@ -34,7 +34,8 @@ Let's combine the road elements from Chapters 5, 6, and 7 into a single obstacle
 A **Finite State Machine** ensures your car is always in exactly *one* well-defined mode at any instant, with clear rules for switching modes:
 
 ```cpp
-enum class DriveState {
+enum class DriveState 
+{
   CRUISING,       // Following the lane normally
   STOP_LINE_HOLD, // Pausing at a red stop line for 3 seconds
   OBSTACLE_BRAKE  // Emergency stop for a physical object in the lane
